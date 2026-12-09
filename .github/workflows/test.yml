@@ -13,8 +13,8 @@ jobs:
   unit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install -e ".[test]"
@@ -24,7 +24,7 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: A server that meets the requirements
         uses: ./
         with:
@@ -38,7 +38,11 @@ jobs:
           path: examples/fixed-port
           badge: "false"
           start-timeout: "20"
-      - name: The second one must have failed
+      - name: The second one must have failed for the right reason
         env:
           READY: ${{ steps.fixed.outputs.ready }}
-        run: test "$READY" = "false"
+          FAILED: ${{ steps.fixed.outputs.failed }}
+        run: |
+          echo "ready=$READY failed=$FAILED"
+          test "$READY" = "false"
+          test "$FAILED" = "server_unreachable"

@@ -31,11 +31,14 @@ outputs:
   ready:
     description: '"true" when the repository is ready to be hosted.'
     value: ${{ steps.check.outputs.ready }}
+  failed:
+    description: Code of the first failed check, empty when ready (for example server_unreachable).
+    value: ${{ steps.check.outputs.failed }}
 
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v6
       id: python
       with:
         python-version: "3.12"
@@ -67,4 +70,7 @@ runs:
         code=$?
         set -e
         if [ "$code" = "0" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "ready=false" >> "$GITHUB_OUTPUT"; fi
+        if [ -f "$RUNNER_TEMP/mcpbay-check.json" ]; then
+          "$RUNNER_TEMP/mcpbay-check/bin/python" -c 'import json,sys; d=json.load(open(sys.argv[1])); print("failed=" + next((f["code"] or "" for f in d["findings"] if not f["ok"]), ""))' "$RUNNER_TEMP/mcpbay-check.json" >> "$GITHUB_OUTPUT"
+        fi
         exit $code

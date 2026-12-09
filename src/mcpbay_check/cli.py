@@ -24,6 +24,8 @@ from .manifest import ManifestError, paths_for, validate
 from .repo import ChoiceError, choose_dockerfile, escaping_symlinks, list_files
 
 PLACEHOLDER = "mcpbay-check-placeholder"
+# Errors that mean "nothing listens yet": keep waiting until the start timeout.
+_NOT_LISTENING = {"connection refused", "no answer in time", "connection closed without an answer"}
 
 
 def _repo_root(start: Path) -> Path:
@@ -173,8 +175,7 @@ def _wait_and_probe(cid: str, url: str, rep: Report, start_timeout: int) -> None
             if isinstance(exc, KeyboardInterrupt):
                 raise
             last_error = probe.describe(exc)
-            if last_error not in ("connection refused", "no answer in time") and \
-                    "Server disconnected" not in last_error and "reset" not in last_error.lower():
+            if last_error not in _NOT_LISTENING:
                 protocol_errors += 1
                 if protocol_errors >= 3:
                     rep.add(Finding("MCP", False,

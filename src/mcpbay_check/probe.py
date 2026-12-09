@@ -35,6 +35,10 @@ def describe(exc: BaseException) -> str:
         return f"HTTP {exc.response.status_code} from {exc.request.url}"
     if isinstance(exc, httpx.ConnectError):
         return "connection refused"
+    if isinstance(exc, (httpx.ReadError, httpx.RemoteProtocolError, httpx.WriteError)):
+        # Docker accepts the connection on the published port even when nothing
+        # listens inside the container, then drops it.
+        return "connection closed without an answer"
     if isinstance(exc, (httpx.TimeoutException, TimeoutError, anyio.EndOfStream)):
         return "no answer in time"
     text = str(exc).strip() or type(exc).__name__

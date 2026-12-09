@@ -1,5 +1,7 @@
 # MCPBay Check
 
+[![MCPBay check](https://mcpbay.pro/api/check/badge/github/stonebyteio/mcpbay-check.svg)](https://mcpbay.pro/docs/check.html)
+
 Know before you submit: will your MCP server build and start on
 [MCPBay](https://mcpbay.pro) hosting?
 
@@ -17,9 +19,8 @@ On every push the check does what the platform does with your repository:
 
 Every failure comes with a link to the fix in the
 [MCPBay docs](https://mcpbay.pro/docs/check.html). Runs on your default branch
-update a badge you can put in your README:
-
-![MCPBay ready](https://mcpbay.pro/api/check/badge/github/stonebyteio/example.svg)
+update a badge you can put in your README, like the one above (here it shows
+the example server in `examples/python-server`).
 
 **What a pass means.** The repository meets the hosting requirements, the image
 builds and the server starts and answers MCP. Security checks and moderation

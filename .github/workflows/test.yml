@@ -46,3 +46,17 @@ jobs:
           echo "ready=$READY failed=$FAILED"
           test "$READY" = "false"
           test "$FAILED" = "server_unreachable"
+
+  # The badge of this repository: the example server, reported like any
+  # developer's repository would report it (runs on the default branch only).
+  badge:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./
+        with:
+          path: examples/python-server

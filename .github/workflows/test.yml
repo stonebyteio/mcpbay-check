@@ -1,0 +1,44 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[test]"
+      - run: python -m pytest -q
+
+  # The action itself, against the example servers: one must pass, one must fail.
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: A server that meets the requirements
+        uses: ./
+        with:
+          path: examples/python-server
+          badge: "false"
+      - name: A server that ignores PORT
+        id: fixed
+        continue-on-error: true
+        uses: ./
+        with:
+          path: examples/fixed-port
+          badge: "false"
+          start-timeout: "20"
+      - name: The second one must have failed
+        env:
+          READY: ${{ steps.fixed.outputs.ready }}
+        run: test "$READY" = "false"

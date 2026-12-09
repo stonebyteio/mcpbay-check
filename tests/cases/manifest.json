@@ -1,0 +1,119 @@
+{
+ "_about": "Shared cases for mcpbay.json. MCPBay's own validator runs the same file: a case marked ok must pass on both sides, a case marked error must fail on both.",
+ "cases": [
+  {
+   "name": "empty object",
+   "text": "{}",
+   "ok": true
+  },
+  {
+   "name": "schema key is ignored",
+   "text": "{\"$schema\": \"https://mcpbay.pro/schemas/mcpbay.schema.json\", \"env\": []}",
+   "ok": true
+  },
+  {
+   "name": "server key",
+   "text": "{\"env\": [{\"name\": \"API_KEY\", \"isRequired\": true}]}",
+   "ok": true
+  },
+  {
+   "name": "user key with texts",
+   "text": "{\"env\": [{\"name\": \"TOKEN\", \"scope\": \"user\", \"description\": \"Your token\", \"placeholder\": \"tok_...\"}]}",
+   "ok": true
+  },
+  {
+   "name": "legacy required",
+   "text": "{\"env\": [{\"name\": \"KEY\", \"required\": true}]}",
+   "ok": true
+  },
+  {
+   "name": "tools section",
+   "text": "{\"tools\": [{\"name\": \"search.items\", \"description\": \"Find items\", \"inputSchema\": {\"type\": \"object\"}}]}",
+   "ok": true
+  },
+  {
+   "name": "not json",
+   "text": "{env: []}",
+   "ok": false,
+   "error": "not valid JSON"
+  },
+  {
+   "name": "array at top",
+   "text": "[]",
+   "ok": false,
+   "error": "top level"
+  },
+  {
+   "name": "env not a list",
+   "text": "{\"env\": {}}",
+   "ok": false,
+   "error": "must be a list"
+  },
+  {
+   "name": "lowercase name",
+   "text": "{\"env\": [{\"name\": \"api_key\"}]}",
+   "ok": false,
+   "error": "env[0].name"
+  },
+  {
+   "name": "PORT is reserved",
+   "text": "{\"env\": [{\"name\": \"PORT\"}]}",
+   "ok": false,
+   "error": "reserved"
+  },
+  {
+   "name": "MCPBAY_ prefix is reserved",
+   "text": "{\"env\": [{\"name\": \"MCPBAY_TOKEN\"}]}",
+   "ok": false,
+   "error": "reserved"
+  },
+  {
+   "name": "bad scope",
+   "text": "{\"env\": [{\"name\": \"KEY\", \"scope\": \"global\"}]}",
+   "ok": false,
+   "error": "scope"
+  },
+  {
+   "name": "isSecret not boolean",
+   "text": "{\"env\": [{\"name\": \"KEY\", \"isSecret\": \"yes\"}]}",
+   "ok": false,
+   "error": "isSecret"
+  },
+  {
+   "name": "required disagree",
+   "text": "{\"env\": [{\"name\": \"KEY\", \"isRequired\": true, \"required\": false}]}",
+   "ok": false,
+   "error": "disagree"
+  },
+  {
+   "name": "description too long",
+   "text": "{\"env\": [{\"name\": \"KEY\", \"description\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}]}",
+   "ok": false,
+   "error": "longer than 300"
+  },
+  {
+   "name": "tool without description",
+   "text": "{\"tools\": [{\"name\": \"t\"}]}",
+   "ok": false,
+   "error": "description is required"
+  },
+  {
+   "name": "duplicate tool",
+   "text": "{\"tools\": [{\"name\": \"t\", \"description\": \"a\"}, {\"name\": \"t\", \"description\": \"b\"}]}",
+   "ok": false,
+   "error": "duplicated"
+  },
+  {
+   "name": "bad tool name",
+   "text": "{\"tools\": [{\"name\": \"has space\", \"description\": \"a\"}]}",
+   "ok": false,
+   "error": "tools[0].name"
+  },
+  {
+   "name": "inputSchema not object",
+   "text": "{\"tools\": [{\"name\": \"t\", \"description\": \"a\", \"inputSchema\": []}]}",
+   "ok": false,
+   "error": "inputSchema"
+  }
+ ]
+}

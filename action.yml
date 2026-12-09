@@ -1,0 +1,70 @@
+name: MCPBay Check
+description: Check that your MCP server can be hosted on MCPBay — files, build, start, MCP handshake — and show it with a badge.
+author: MCPBay
+branding:
+  icon: check-circle
+  color: blue
+
+inputs:
+  path:
+    description: Server folder in a monorepo. Default is the repository root.
+    required: false
+    default: ""
+  dockerfile:
+    description: The Dockerfile to build, when the repository has several.
+    required: false
+    default: ""
+  static-only:
+    description: "true: check the files only, without building and starting the server. The badge is not updated."
+    required: false
+    default: "false"
+  badge:
+    description: "true: update the MCPBay badge from runs on the default branch (needs `permissions: id-token: write`)."
+    required: false
+    default: "true"
+  start-timeout:
+    description: Seconds to wait for the server to answer at /mcp.
+    required: false
+    default: "60"
+
+outputs:
+  ready:
+    description: '"true" when the repository is ready to be hosted.'
+    value: ${{ steps.check.outputs.ready }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      id: python
+      with:
+        python-version: "3.12"
+        update-environment: false
+    - name: Install mcpbay-check
+      shell: bash
+      env:
+        PY: ${{ steps.python.outputs.python-path }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        "$PY" -m venv "$RUNNER_TEMP/mcpbay-check"
+        "$RUNNER_TEMP/mcpbay-check/bin/pip" install --quiet --disable-pip-version-check "$ACTION_PATH"
+    - name: Check the repository
+      id: check
+      shell: bash
+      env:
+        IN_PATH: ${{ inputs.path }}
+        IN_DOCKERFILE: ${{ inputs.dockerfile }}
+        IN_STATIC: ${{ inputs.static-only }}
+        IN_BADGE: ${{ inputs.badge }}
+        IN_START_TIMEOUT: ${{ inputs.start-timeout }}
+      run: |
+        args=(--start-timeout "$IN_START_TIMEOUT" --json "$RUNNER_TEMP/mcpbay-check.json")
+        [ -n "$IN_DOCKERFILE" ] && args+=(--dockerfile "$IN_DOCKERFILE")
+        [ "$IN_STATIC" = "true" ] && args+=(--static-only)
+        [ "$IN_BADGE" = "true" ] || args+=(--report never)
+        set +e
+        "$RUNNER_TEMP/mcpbay-check/bin/mcpbay-check" "${args[@]}" ${IN_PATH:+"$IN_PATH"}
+        code=$?
+        set -e
+        if [ "$code" = "0" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "ready=false" >> "$GITHUB_OUTPUT"; fi
+        exit $code

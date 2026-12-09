@@ -1,0 +1,62 @@
+spec:
+  component: [sha]
+  inputs:
+    stage:
+      default: test
+      description: Stage of the check job.
+    path:
+      default: ""
+      description: Server folder in a monorepo. Default is the repository root.
+    dockerfile:
+      default: ""
+      description: The Dockerfile to build, when the repository has several.
+    static_only:
+      type: boolean
+      default: false
+      description: Check the files only, without building and starting the server. The badge is not updated.
+    badge:
+      type: boolean
+      default: true
+      description: Update the MCPBay badge from pipelines on the default branch.
+    start_timeout:
+      type: number
+      default: 60
+      description: Seconds to wait for the server to answer at /mcp.
+---
+mcpbay-check:
+  stage: $[[ inputs.stage ]]
+  image: docker:27-cli
+  services:
+    - docker:27-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    MCPBAY_IN_PATH: $[[ inputs.path ]]
+    MCPBAY_IN_DOCKERFILE: $[[ inputs.dockerfile ]]
+    MCPBAY_IN_STATIC: "$[[ inputs.static_only ]]"
+    MCPBAY_IN_BADGE: "$[[ inputs.badge ]]"
+    MCPBAY_IN_START_TIMEOUT: "$[[ inputs.start_timeout ]]"
+  id_tokens:
+    MCPBAY_ID_TOKEN:
+      aud: https://mcpbay.pro
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+  before_script:
+    - apk add --no-cache python3 py3-pip git >/dev/null
+    - pip3 install --quiet --disable-pip-version-check --break-system-packages "git+https://gitlab.com/mcpbay/mcpbay-check.git@$[[ component.sha ]]"
+  script:
+    - |
+      set -- --start-timeout "$MCPBAY_IN_START_TIMEOUT" --json mcpbay-check.json
+      [ -n "$MCPBAY_IN_DOCKERFILE" ] && set -- "$@" --dockerfile "$MCPBAY_IN_DOCKERFILE"
+      [ "$MCPBAY_IN_STATIC" = "true" ] && set -- "$@" --static-only
+      [ "$MCPBAY_IN_BADGE" = "true" ] || set -- "$@" --report never
+      [ -n "$MCPBAY_IN_PATH" ] && set -- "$@" "$MCPBAY_IN_PATH"
+      mcpbay-check "$@"
+  artifacts:
+    when: always
+    paths:
+      - mcpbay-check.json
+    expire_in: 30 days

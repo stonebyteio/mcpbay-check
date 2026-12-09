@@ -1,0 +1,7 @@
+{
+  "$schema": "https://mcpbay.pro/schemas/mcpbay.schema.json",
+  "env": [
+    {"name": "WEATHER_API_KEY", "scope": "user", "isRequired": true,
+     "description": "Your key from the weather service", "placeholder": "wk_..."}
+  ]
+}

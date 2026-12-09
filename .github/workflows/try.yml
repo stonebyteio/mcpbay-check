@@ -1,0 +1,43 @@
+# Run the check on any public repository, by hand: Actions → try → Run workflow.
+# Handy to reproduce what a developer sees. Never updates a badge.
+name: try
+
+on:
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: owner/name of a public GitHub repository
+        required: true
+      ref:
+        description: Branch, tag or commit (default branch when empty)
+        required: false
+        default: ""
+      path:
+        description: Server folder in a monorepo
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: _action
+      - uses: actions/checkout@v5
+        with:
+          repository: ${{ inputs.repository }}
+          ref: ${{ inputs.ref }}
+          path: target
+          persist-credentials: false
+      - name: Check it
+        id: check
+        continue-on-error: true
+        uses: ./_action
+        with:
+          working-directory: target
+          path: ${{ inputs.path }}
+          badge: "false"

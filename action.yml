@@ -6,6 +6,10 @@ branding:
   color: blue
 
 inputs:
+  working-directory:
+    description: Where the repository is checked out, when not in the workspace root.
+    required: false
+    default: "."
   path:
     description: Server folder in a monorepo. Default is the repository root.
     required: false
@@ -54,6 +58,7 @@ runs:
     - name: Check the repository
       id: check
       shell: bash
+      working-directory: ${{ inputs.working-directory }}
       env:
         IN_PATH: ${{ inputs.path }}
         IN_DOCKERFILE: ${{ inputs.dockerfile }}

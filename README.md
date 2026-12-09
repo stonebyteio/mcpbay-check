@@ -102,16 +102,42 @@ otherwise — on MCPBay you enter them once under Environment secrets.
 ## The badge
 
 The result reaches mcpbay.pro only from runs on the default branch, never from
-pull or merge requests. The check sends: ready or not, the code of the first
-failed step, its own version and the branch name — nothing from your code,
-logs or environment. Which repository it is comes from the identity token
+pull or merge requests. Which repository it is comes from the identity token
 GitHub or GitLab issues to the job, so nobody can set the badge of someone
-else's repository, and no secret is needed.
+else's repository, and no secret is needed. What exactly is sent and kept:
+[Privacy](#privacy).
 
 For a public repository the badge address is
 `https://mcpbay.pro/api/check/badge/<github|gitlab>/<owner>/<repository>.svg`
 and the check prints the Markdown for it. A private repository gets an
 address with a random key instead, so the badge does not reveal its name.
+
+## Privacy
+
+The check itself runs in your CI and sends nothing anywhere. Only the badge
+step talks to mcpbay.pro, and only from runs on the default branch.
+
+**What mcpbay.pro receives:** ready or not ready, the code of the first failed
+step, the checker version, the branch name, and the identity token GitHub or
+GitLab issues to the job. The token names the repository, its owner, the
+commit and the account that started the run; a GitLab token also carries that
+account's email.
+
+**What we keep:** the repository's id and path, whether it is public, the
+branch, the commit, the verdict and when it arrived. We do not keep your code,
+logs or environment, nor the account or email of whoever started the run.
+
+**Turn it off:** `badge: "false"` on GitHub, `badge: false` on GitLab, or leave
+out `id-token: write` (GitHub). The check still runs; nothing is sent.
+
+**Who is responsible:** Stonebyte LLC (MCPBay), see the
+[Privacy Policy](https://mcpbay.pro/privacy.html). To have your repository's
+record deleted, write to support@mcpbay.pro.
+
+## Support
+
+Questions and problems: support@mcpbay.pro, or open an issue in this
+repository.
 
 ## mcpbay.json in your editor
 
